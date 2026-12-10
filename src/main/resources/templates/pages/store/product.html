@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${product.name}">Detalles del producto</title>
+  <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.png}">
+  <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/custom.css}">
+</head>
+<body>
+  <div th:replace="~{components/common/navbar :: navbar(category=${categories}, user=${user})}"></div>
+
+  <main>
+    <div th:replace="~{components/product/product-panel :: product_panel(product=${product}, user=${user})}"></div>
+
+    <div class="container my-5" th:if="${recommendedProducts != null and !recommendedProducts.isEmpty()}">
+      <h3 class="fw-bolder fs-2 text-dark mb-4">Productos similares</h3>
+      <div class="row g-3" id="productsRow">
+        <div class="col-12 col-md-6"
+             th:each="product, iterStat : ${recommendedProducts}"
+             th:classappend="${iterStat.index >= 8} ? 'd-none'">
+          <div th:replace="~{components/common/product-card :: product-card(product=${product})}"></div>
+        </div>
+      </div>
+      <div class="text-center my-3 load-more-text" data-target="productsRow" style="cursor:pointer; font-weight:semibold;">
+      - Ver más -
+      </div>
+    </div>
+  </main>
+
+  <div th:replace="~{components/common/loading-overlay :: loadingOverlay}"></div>
+  <script th:src="@{/js/globalLoading.js}"></script>
+  <script th:src="@{/js/bootstrap.bundle.min.js}" defer></script>
+  <script th:src="@{/js/productVariantSelector.js}" defer></script>
+  <script th:src="@{/js/loadProducts.js}" defer></script>
+  <script th:if="${addedToCart}" th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+      const modal = new bootstrap.Modal(document.getElementById('addedModal'));
+      modal.show();
+    });
+  </script>
+</body>
+</html>

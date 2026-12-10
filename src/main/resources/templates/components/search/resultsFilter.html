@@ -1,0 +1,126 @@
+<div class="bg-secondary rounded-5 p-4" th:fragment="resultsFilter(categories, categoriaSeleccionada, precioMin, query)">
+    <h3 class="fw-bolder fs-3 text-dark my-4">Filtrar resultados</h3>
+
+    <form method="get" th:action="@{/TiendaLaDona/busqueda}">
+        <input type="hidden" name="q" th:value="${query}"/>
+
+        <div class="accordion" id="filterAccordion">
+
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingCategory">
+                    <button
+                        class="accordion-button collapsed bg-secondary"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#collapseCategory"
+                        aria-expanded="false"
+                        aria-controls="collapseCategory">
+                        Categoría
+                    </button>
+                </h2>
+
+                <div
+                    id="collapseCategory"
+                    class="accordion-collapse collapse"
+                    aria-labelledby="headingCategory"
+                    data-bs-parent="#filterAccordion">
+                    <div class="accordion-body bg-secondary">
+                        <div class="form-check" th:each="cat : ${categories}">
+                            <input
+                                class="form-check-input border border-dark"
+                                type="radio"
+                                name="categoria"
+                                th:id="${'categoria_' + cat.id}"
+                                th:value="${cat.id}"
+                                th:checked="${cat.id == categoriaSeleccionada}"/>
+                            <label
+                                class="form-check-label"
+                                th:for="${'categoria_' + cat.id}"
+                                th:text="${cat.name}">Categoría</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingPrice">
+                    <button
+                        class="accordion-button collapsed bg-secondary"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#collapsePrice"
+                        aria-expanded="false"
+                        aria-controls="collapsePrice">
+                        Precio
+                    </button>
+                </h2>
+
+                <div
+                    id="collapsePrice"
+                    class="accordion-collapse collapse"
+                    aria-labelledby="headingPrice"
+                    data-bs-parent="#filterAccordion">
+                    <div class="accordion-body bg-secondary">
+
+                        <div class="form-check">
+                            <input
+                                class="form-check-input border border-dark"
+                                type="radio"
+                                name="precioMin"
+                                id="precioMin_0"
+                                value="0"
+                                th:checked="${precioMin != null and precioMin == 0}"/>
+                            <label class="form-check-label" for="precioMin_0">0 - 5000</label>
+                        </div>
+
+                        <div class="form-check">
+                            <input
+                                class="form-check-input border border-dark"
+                                type="radio"
+                                name="precioMin"
+                                id="precioMin_5000"
+                                value="5000"
+                                th:checked="${precioMin != null and precioMin == 5000}"/>
+                            <label class="form-check-label" for="precioMin_5000">5000 - 10000</label>
+                        </div>
+
+                        <div class="form-check">
+                            <input
+                                class="form-check-input border border-dark"
+                                type="radio"
+                                name="precioMin"
+                                id="precioMin_10000"
+                                value="10000"
+                                th:checked="${precioMin != null and precioMin == 10000}"/>
+                            <label class="form-check-label" for="precioMin_10000">10000 - 15000</label>
+                        </div>
+
+                        <div class="form-check">
+                            <input
+                                class="form-check-input border border-dark"
+                                type="radio"
+                                name="precioMin"
+                                id="precioMin_15000"
+                                value="15000"
+                                th:checked="${precioMin != null and precioMin == 15000}"/>
+                            <label class="form-check-label" for="precioMin_15000">15000 - 20000</label>
+                        </div>
+
+                        <div class="form-check">
+                            <input
+                                class="form-check-input border border-dark"
+                                type="radio"
+                                name="precioMin"
+                                id="precioMin_20000"
+                                value="20000"
+                                th:checked="${precioMin != null and precioMin == 20000}"/>
+                            <label class="form-check-label" for="precioMin_20000">20000 - 25000</label>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 mt-4">Aplicar filtros</button>
+    </form>
+</div>

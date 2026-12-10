@@ -1,0 +1,50 @@
+<div th:fragment="userModal (user)">
+  <div class="modal fade"
+       th:id="'modalEditar__' + ${user.id}"
+       tabindex="-1"
+       aria-labelledby="modalEditarLabel"
+       aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 shadow-sm border-0">
+
+        <div class="modal-header bg-primary text-white rounded-top-4">
+          <h5 class="modal-title">Editar usuario</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <form th:action="@{/AdministracionTiendaLaDona/usuarios/editar-usuario/{id}(id=${user.id})}" method="post">
+            
+            <div class="mb-3">
+              <label for="name" class="form-label fw-semibold">Nombre</label>
+              <input type="text" class="form-control rounded-4" id="name" name="name" th:value="${user.name}" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label fw-semibold">Email</label>
+              <input type="email" class="form-control rounded-4" id="email" name="email" th:value="${user.email}" required>
+            </div>
+
+            <div class="mb-4">
+              <label for="role" class="form-label fw-semibold">Rol</label>
+              <select class="form-select rounded-4" id="role" name="role" required>
+                <option th:value="ROLE_ADMINISTRATOR"
+                        th:selected="${user.role != null and user.role.name() == 'ROLE_ADMINISTRATOR'}">
+                  Administrador
+                </option>
+                <option th:value="ROLE_CLIENT"
+                        th:selected="${user.role != null and user.role.name() == 'ROLE_CLIENT'}">
+                  Cliente
+                </option>
+              </select>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+              <button type="submit" class="btn btn-primary fw-semibold px-4">Guardar cambios</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

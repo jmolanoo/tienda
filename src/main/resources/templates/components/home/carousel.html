@@ -1,0 +1,20 @@
+<div class="container mt-4" th:fragment="carousel">
+  <div id="mainCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+    <div class="carousel-inner rounded-5 shadow overflow-hidden">
+      <div class="carousel-item active">
+        <div class="ratio ratio-21x9">
+          <img th:src="@{/images/slide_1.jpg}" 
+               class="d-block w-100 h-100 object-fit-cover object-position-center" 
+               alt="Banner 1">
+        </div>
+      </div>
+      <div class="carousel-item">
+        <div class="ratio ratio-21x9">
+          <img th:src="@{/images/slide_2.jpeg}" 
+               class="d-block w-100 h-100 object-fit-cover object-position-center" 
+               alt="Banner 2">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,31 @@
+<div class="card rounded-5 shadow" th:fragment="product-card(product)">
+  <div class="row g-0 align-items-center">
+    <div class="col-5 p-2 d-flex justify-content-center align-items-center">
+      <div class="rounded-4 overflow-hidden d-flex justify-content-center align-items-center bg-white" 
+           style="width: 300px; height: 180px;">
+        <img th:src="${product.image}" 
+             class="w-100 h-100 object-fit-contain" 
+             alt="Producto">
+      </div>
+    </div>
+    <div class="col-7">
+      <div class="card-body p-2">
+        <h6 class="card-title text-dark fw-medium fs-4 mb-1" th:text="${product.name}"></h6>
+        <p class="text-muted fst-italic" th:text="${product.productVariants[0].size}"></p>
+
+        <div th:if="${product.productVariants[0].offerPrice != null}">
+          <span class="text-dark fs-5" 
+                th:text="'Ahora a $' + ${product.productVariants[0].offerPrice}"></span>
+          <span class="text-muted text-decoration-line-through ms-2" 
+                th:text="'$' + ${product.productVariants[0].price}"></span>
+        </div>
+
+        <p th:if="${product.productVariants[0].offerPrice == null}" 
+           class="text-dark fs-5" 
+           th:text="'Desde $' + ${product.productVariants[0].price}"></p>
+
+        <a th:href="@{/TiendaLaDona/producto/{id}(id=${product.id})}" class="btn btn-primary btn-sm rounded-3">Ver más</a>
+      </div>
+    </div>
+  </div>
+</div>

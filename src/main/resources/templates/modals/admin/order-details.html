@@ -1,0 +1,73 @@
+<div th:fragment="orderDetailsModals(allOrders)">
+<div th:each="order : ${allOrders}">
+  <div class="modal fade" th:id="'orderModal-' + ${order.id}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content rounded-5 shadow">
+        <div class="modal-header bg-primary text-white rounded-top-5">
+          <h5 class="modal-title mb-0">
+            Pedido N° <span th:text="${order.id}"></span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" style="max-height: 500px; overflow-y: auto;">
+        
+          <div class="p-3 mb-4 bg-light rounded-4 shadow-sm">
+            <div class="row">
+              <div class="col-md-6">
+                <p class="mb-2"><strong>Cliente:</strong> <span th:text="${order.user.name}"></span></p>
+                <p class="mb-2"><strong>Dirección:</strong> <span th:text="${order.address}"></span></p>
+                <p class="mb-0"><strong>Método de pago:</strong> <span th:text="${order.paymentMethod}"></span></p>
+              </div>
+              <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                <p class="mb-2"><strong>Fecha:</strong> <span th:text="${#temporals.format(order.date, 'dd/MM/yyyy HH:mm')}"></span></p>
+                <p class="mb-0">
+                  <strong>Estado:</strong>
+                  <span th:text="${order.status}"
+                        th:classappend="${order.status.name() == 'PENDING'} ? 'text-warning fw-semibold' : 'text-success fw-semibold'">
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h6 class="fw-bold mb-3">Productos del pedido</h6>
+            <div class="order-items-container">
+              <div class="d-flex align-items-center border rounded-4 p-3 mb-2"
+                   th:each="detail : ${order.orderDetails}">
+                <img th:src="@{${detail.productVariant.product.image}}" 
+                     alt="Producto" class="rounded me-3"
+                     style="width:65px; height:65px; object-fit:cover;">
+                <div class="flex-grow-1">
+                  <p class="mb-0 fw-semibold" th:text="${detail.productVariant.product.name}">Nombre producto</p>
+                  <small class="text-muted">Tamaño: <span th:text="${detail.productVariant.size}"></span></small><br>
+                  <small class="text-muted">Precio unitario: $<span th:text="${detail.unitPrice}"></span></small>
+                </div>
+                <div class="text-end">
+                  <p class="mb-0"><strong>Cant:</strong> <span th:text="${detail.amount}"></span></p>
+                  <p class="mb-0 text-secondary">Subtotal: $<span th:text="${detail.subtotal}"></span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="text-end">
+            <h5 class="fw-bold">Total: $<span th:text="${order.total}"></span></h5>
+          </div>
+        </div>
+        <div class="modal-footer d-flex justify-content-between align-items-center">
+          <form th:if="${order.status.name() == 'PENDING'}"
+                th:action="@{/AdministracionTiendaLaDona/pedidos/marcar-como-realizado}"
+                method="post" class="m-0">
+            <input type="hidden" name="orderId" th:value="${order.id}" />
+            <button type="submit" class="btn btn-primary text-dark fw-semibold px-4">
+              Marcar como realizado
+            </button>
+          </form>
+          <button type="button" class="btn btn-light fw-semibold px-4" data-bs-dismiss="modal">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Usuarios</title>
+  <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.png}">
+  <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/custom.css}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+</head>
+<body>
+
+  <div class="admin-layout">
+    <div class="sidebar">
+      <div th:replace="~{components/admin/sidebar :: sidebar(user=${userSession})}"></div>
+    </div>
+
+    <div class="content-area">
+      <div class="content-wrapper">
+
+        <h2 class="mb-4">Usuarios</h2>
+
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+          <div class="input-group">
+            <span class="input-group-text rounded-start-pill"><i class="bi bi-search"></i></span>
+            <input type="text" id="searchInput" class="form-control rounded-end-pill" placeholder="Buscar usuario...">
+          </div>
+
+          <div class="dropdown">
+            <button class="btn btn-secondary d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-funnel"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow rounded-4">
+              <li><a class="dropdown-item active" href="#" data-filter="all">Todos</a></li>
+              <li><a class="dropdown-item" href="#" data-filter="clientes">Clientes</a></li>
+              <li><a class="dropdown-item" href="#" data-filter="admins">Administradores</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="table table-striped mb-0 align-middle">
+            <thead>
+              <tr>
+                <th>Nombre de usuario</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              <tr th:each="user : ${users}">
+                <td th:text="${user.name}">Nombre</td>
+                <td th:text="${user.email}">abcd@mail.com</td>
+                <td th:text="${user.role != null ? user.role.name() == 'ROLE_ADMINISTRATOR' ? 'Administrador' : 'Cliente' : ''}"
+                    th:attr="data-role=${user.role != null ? (user.role.name() == 'ROLE_ADMINISTRATOR' ? 'admins' : 'clientes') : ''}">
+                </td>
+                <td class="text-center">
+                  <button class="btn btn-primary btn-sm"
+                          data-bs-toggle="modal"
+                          th:attr="data-bs-target='#modalEditar__' + ${user.id}">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                </td>
+                <div th:replace="~{modals/admin/edit-user :: userModal(user=${user})}"></div>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div th:replace="~{components/common/loading-overlay :: loadingOverlay}"></div>
+  <script th:src="@{/js/globalLoading.js}"></script>
+  <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  <script th:src="@{/js/admin/search-user.js}"></script>
+</body>
+</html>

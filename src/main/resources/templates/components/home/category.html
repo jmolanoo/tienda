@@ -1,0 +1,10 @@
+<div class="text-center category-item flex-fill my-2"
+     th:fragment="category(category)">
+  <a th:href="@{/TiendaLaDona/busqueda(categoria=${category.id})}" class="text-decoration-none">
+    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto mb-2"
+         style="width: 70px; height: 70px;">
+      <i th:class="${category.icon} + ' fs-3 text-dark'"></i>
+    </div>
+    <small class="text-dark fw-semibold" th:text="${category.name}">Categoria</small>
+  </a>
+</div>

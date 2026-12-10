@@ -1,0 +1,47 @@
+<aside th:fragment="sidebar" 
+       class="d-flex flex-column bg-primary text-white vh-100 p-3 sidebar">
+
+  <div class="d-flex align-items-center justify-content-center mb-4">
+    <img th:src="@{/images/logo.png}" alt="Tienda la doña" height="50">
+  </div>
+
+  <nav class="nav flex-column mb-auto">
+    <a th:href="@{/AdministracionTiendaLaDona/inicio}" 
+       class="nav-link text-white d-flex align-items-center px-2 py-2">
+      <i class="bi bi-house fs-5"></i><span class="ms-2">Inicio</span>
+    </a>
+    <a th:href="@{/AdministracionTiendaLaDona/pedidos}" 
+       class="nav-link text-white d-flex align-items-center px-2 py-2">
+      <i class="bi bi-receipt fs-5"></i><span class="ms-2">Pedidos</span>
+    </a>
+    <a th:href="@{/AdministracionTiendaLaDona/inventario}" 
+       class="nav-link text-white d-flex align-items-center px-2 py-2">
+      <i class="bi bi-box-seam fs-5"></i><span class="ms-2">Inventario</span>
+    </a>
+    <a th:href="@{/AdministracionTiendaLaDona/usuarios}" 
+       class="nav-link text-white d-flex align-items-center px-2 py-2">
+      <i class="bi bi-people fs-5"></i><span class="ms-2">Usuarios</span>
+    </a>
+  </nav>
+
+  <div class="dropend">
+    <button 
+      type="button" 
+      class="btn btn-light dropdown-toggle d-flex align-items-center rounded-4 bg-white w-100" 
+      data-bs-toggle="dropdown" 
+      aria-expanded="false">
+      <i class="bi bi-person-circle fs-4 me-2"></i>
+      <span th:text="${user.name}">Usuario</span>
+    </button>
+
+    <ul class="dropdown-menu shadow border-0 bg-secondary rounded-4 mt-2">
+      <li>
+        <form th:action="@{/TiendaLaDona/autenticacion/cerrar-sesion}" method="post" class="m-0">
+          <button type="submit" class="dropdown-item d-flex align-items-center">
+            <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+          </button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</aside>

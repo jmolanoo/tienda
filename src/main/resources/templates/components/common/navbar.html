@@ -1,0 +1,79 @@
+<div th:fragment="navbar(category, user)">
+  <nav class="navbar navbar-expand-lg navbar-light bg-primary shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" th:href="@{/TiendaLaDona/inicio}">
+        <img th:src="@{/images/logo.png}" alt="Tienda la doña" height="35">
+      </a>
+
+      <form class="d-flex mx-auto w-50" th:action="@{/TiendaLaDona/busqueda}" method="get">
+        <input class="form-control me-2 rounded-pill"
+               type="search"
+               name="q"
+               placeholder="Buscar..."
+               aria-label="Buscar"
+               required>
+        <button class="btn btn-secondary" type="submit">
+          <i class="bi bi-search"></i>
+        </button>
+      </form>
+
+      <a th:href="@{/TiendaLaDona/carrito/productos}" class="btn btn-secondary me-2">
+        <i class="bi bi-cart"></i>
+      </a>
+
+      <button class="btn btn-secondary" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+  </nav>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel" style="width: 230px;">
+    <div class="offcanvas-header bg-primary text-dark d-flex align-items-center">
+      <div class="col">
+        <div class="row m-3 d-flex gap-2">
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="row mb-3" th:if="${user != null}">
+          <h5 class="offcanvas-title mb-0 flex-grow-1">
+            Bienvenido, <span th:text="${user.name}">Usuario</span>!
+          </h5>
+        </div>
+        <div class="row" th:if="${user != null}">
+          <a th:href="@{/TiendaLaDona/autenticacion/cerrar-sesion}" class="btn btn-light rounded-3 flex-fill btn-sm mx-2">Cerrar sesión</a>
+        </div>
+
+        <div th:if="${user == null}">
+          <div class="row mb-3">
+            <h5 class="offcanvas-title mb-0 flex-grow-1">Bienvenido!</h5>
+          </div>
+          <div class="row">
+            <div class="d-flex gap-2">
+              <a th:href="@{/TiendaLaDona/autenticacion/iniciar-sesion}" class="btn btn-light rounded-3 flex-fill btn-sm">Iniciar sesión</a>
+              <a th:href="@{/TiendaLaDona/autenticacion/registrarse}" class="btn btn-light rounded-3 flex-fill btn-sm">Registrarse</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column justify-content-between">
+      <div>
+        <ul class="list-unstyled">
+          <li>
+            <a th:href="@{/TiendaLaDona/inicio}" class="nav-link mb-1">
+              <i class="bi bi-house me-2"></i> Inicio
+            </a>
+          </li>
+          <li th:each="cat : ${category}">
+            <a th:href="@{/TiendaLaDona/busqueda(categoria=${cat.id})}" class="nav-link d-flex align-items-center mb-1">
+              <i th:class="${cat.icon} + ' me-2'"></i>
+              <span th:text="${cat.name}">Categoría</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

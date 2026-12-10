@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Pedidos</title>
+  <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.png}">
+  <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/custom.css}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+</head>
+<body>
+
+<div class="admin-layout">
+  <div class="sidebar">
+    <div th:replace="~{components/admin/sidebar :: sidebar(user=${user})}"></div>
+  </div>
+
+  <div class="content-area">
+    <div class="content-wrapper">
+      <h2 class="mb-4">Pedidos</h2>
+
+      <ul class="nav nav-tabs mb-3" id="ordersTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link rounded-4 text-dark active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button">Pendientes</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link rounded-4 text-dark" id="done-tab" data-bs-toggle="tab" data-bs-target="#done" type="button">Realizados</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link rounded-4 text-dark" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button">Todos</button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="pending" role="tabpanel">
+          <div class="table-container d-flex flex-column gap-3">
+            <div th:replace="~{components/admin/order-card :: orderCard(orders=${pendingOrders})}"></div>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="done" role="tabpanel">
+          <div class="table-container d-flex flex-column gap-3">
+            <div th:replace="~{components/admin/order-card :: orderCard(orders=${doneOrders})}"></div>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="all" role="tabpanel">
+          <div class="table-container d-flex flex-column gap-3">
+            <div th:replace="~{components/admin/order-card :: orderCard(orders=${allOrders})}"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{modals/admin/order-details :: orderDetailsModals(allOrders=${allOrders})}"></div>
+
+<div th:replace="~{components/common/loading-overlay :: loadingOverlay}"></div>
+<script th:src="@{/js/globalLoading.js}"></script>
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

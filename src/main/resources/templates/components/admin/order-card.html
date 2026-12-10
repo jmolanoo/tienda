@@ -1,0 +1,25 @@
+<div th:fragment="orderCard"
+     class="card p-3 d-flex flex-row justify-content-between align-items-center me-3 rounded-5"
+     th:each="order : ${orders}">
+
+  <div class="d-flex align-items-center">
+    <span class="rounded-circle me-3"
+          style="width: 15px; height: 15px;"
+          th:classappend="${order.status != null and order.status.name() == 'PENDING'} ? 'status-pending' : 'status-done'"></span>
+
+    <div>
+      <p class="mb-0"><strong>Número de pedido:</strong> #<span th:text="${order.id}"></span></p>
+      <p class="mb-0"><strong>Cliente:</strong> <span th:text="${order.user.name}"></span></p>
+      <p class="mb-0"><strong>Fecha y hora:</strong>
+        <span th:text="${#temporals.format(order.date, 'dd/MM/yyyy HH:mm')}"></span></p>
+      <p class="mb-0"><strong>Total:</strong> $<span th:text="${order.total}"></span></p>
+    </div>
+  </div>
+
+  <button class="btn btn-primary"
+          type="button"
+          data-bs-toggle="modal"
+          th:attr="data-bs-target='#orderModal-' + ${order.id}">
+    Ver detalles
+  </button>
+</div>

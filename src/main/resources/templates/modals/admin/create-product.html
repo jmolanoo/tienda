@@ -1,0 +1,102 @@
+<div th:fragment="createProductModals (categories, productos)">
+  <div class="modal fade" id="createProductModal" tabindex="-1" aria-labelledby="createProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content rounded-4 shadow-sm border-0">
+        <form method="post" th:action="@{/AdministracionTiendaLaDona/inventario/crear-producto}">
+          <div class="modal-header bg-primary text-white rounded-top-4">
+            <h5 class="modal-title fw-semibold" id="createProductModalLabel">Crear nuevo producto</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Nombre del producto</label>
+                <input type="text" class="form-control rounded-4" name="name" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Categoría</label>
+                <select class="form-select rounded-4" name="categoryId" required>
+                  <option value="">Seleccionar categoría</option>
+                  <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold">Imagen (URL o ruta)</label>
+                <input type="text" class="form-control rounded-4" name="image">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Precio</label>
+                <input type="number" class="form-control rounded-4" name="price" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Tamaño</label>
+                <input type="text" class="form-control rounded-4" name="size" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Stock inicial</label>
+                <input type="number" class="form-control rounded-4" name="stock" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary fw-semibold px-4">Guardar</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="createVariantModal" tabindex="-1" aria-labelledby="createVariantModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 shadow-sm border-0">
+        <form method="post" th:action="@{/AdministracionTiendaLaDona/inventario/crear-variante}">
+
+          <div class="modal-header bg-primary text-white rounded-top-4">
+            <h5 class="modal-title fw-semibold" id="createVariantModalLabel">Crear nueva variante</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Producto base</label>
+                <select class="form-select rounded-4" name="productId" required>
+                  <option value="">Seleccionar producto</option>
+                  <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.name}"></option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Tamaño</label>
+                <input type="text" class="form-control rounded-4" name="size" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Precio</label>
+                <input type="number" step="0.01" class="form-control rounded-4" name="price" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Stock inicial</label>
+                <input type="number" class="form-control rounded-4" name="stock" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary fw-semibold px-4">Crear variante</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

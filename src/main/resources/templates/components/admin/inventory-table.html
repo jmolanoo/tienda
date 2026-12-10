@@ -1,0 +1,150 @@
+<div class="table-container" th:fragment="inventoryTable(productVariants, category)">
+  <table class="table table-striped mb-0 align-middle">
+    <thead>
+      <tr>
+        <th>Imagen</th>
+        <th>Nombre</th>
+        <th>Categoría</th>
+        <th>Tamaño</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <th class="text-center">Acciones</th>
+      </tr>
+    </thead>
+
+    <tbody id="todosBody">
+      <th:block th:each="variant : ${productVariants}">
+        <tr>
+          <td>
+            <img th:src="${variant.product.image}" class="img-thumbnail" style="width:50px;height:50px;object-fit:contain;" alt="img">
+          </td>
+          <td th:text="${variant.product.name}">Nombre</td>
+          <td th:text="${variant.product.category.name}" th:attr="data-category-id=${variant.product.category.id}"></td>
+          <td th:text="${variant.size}">Tamaño</td>
+          <td th:text="${variant.price}">Precio</td>
+          <td th:text="${variant.stock}">Stock</td>
+          <td class="text-center">
+            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal"
+                    th:attr="data-bs-target=${'#stockModal_' + variant.id}">
+              <i class="bi bi-box"></i>
+            </button>
+
+            <button class="btn btn-info btn-sm" type="button" data-bs-toggle="modal"
+                    th:attr="data-bs-target=${'#editModal_' + variant.id}">
+              <i class="bi bi-pencil"></i>
+            </button>
+
+            <button class="btn btn-danger btn-sm" type="button" data-bs-toggle="modal"
+                    th:attr="data-bs-target=${'#deleteModal_' + variant.id}">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+
+        <tr>
+          <td colspan="7">
+            <div class="modal fade" th:id="${'stockModal_' + variant.id}" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 shadow-sm border-0">
+                  <form method="post" th:action="@{/AdministracionTiendaLaDona/inventario/ajustar-stock/{id}(id=${variant.id})}">
+                    <div class="modal-header bg-primary text-white rounded-top-4">
+                      <h5 class="modal-title fw-semibold">
+                        Ajustar stock de <span th:text="${variant.product.name}"></span>
+                      </h5>
+                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                      <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                          Cantidad actual: <span class="fw-bold" th:text="${variant.stock}"></span>
+                        </label>
+                        <input type="number" class="form-control rounded-4 mt-2" name="amount" min="1" required>
+                      </div>
+                    </div>
+
+                    <div class="modal-footer d-flex justify-content-end gap-2">
+                      <button type="submit" name="action" value="increase" class="btn btn-primary fw-semibold px-4">Aumentar</button>
+                      <button type="submit" name="action" value="decrease" class="btn btn-danger fw-semibold px-4">Disminuir</button>
+                      <button type="button" class="btn btn-light fw-semibold px-4" data-bs-dismiss="modal">Cancelar</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal fade" th:id="${'editModal_' + variant.id}" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content rounded-4 shadow-sm border-0">
+                  <form method="post" th:action="@{/AdministracionTiendaLaDona/inventario/editar-producto/{id}(id=${variant.id})}">
+                    <div class="modal-header bg-primary text-white rounded-top-4">
+                      <h5 class="modal-title fw-semibold">Editar producto</h5>
+                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <label class="form-label fw-semibold">Nombre</label>
+                          <input type="text" class="form-control rounded-4" name="name" th:value="${variant.product.name}" required>
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label fw-semibold">Precio</label>
+                          <input type="number" step="0.01" class="form-control rounded-4" name="price" th:value="${variant.price}" required>
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label fw-semibold">Stock</label>
+                          <input type="number" class="form-control rounded-4" name="stock" th:value="${variant.stock}" required>
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label fw-semibold">Categoría</label>
+                          <select class="form-select rounded-4" name="categoryId" required>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.id}"
+                                    th:text="${cat.name}"
+                                    th:selected="${cat.id == variant.product.category.id}">
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="modal-footer d-flex justify-content-end gap-2">
+                      <button type="submit" class="btn btn-primary fw-semibold px-4">Guardar cambios</button>
+                      <button type="button" class="btn btn-light fw-semibold px-4" data-bs-dismiss="modal">Cancelar</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal fade" th:id="${'deleteModal_' + variant.id}" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 shadow-sm border-0">
+                  <form method="post" th:action="@{/AdministracionTiendaLaDona/inventario/eliminar-producto/{id}(id=${variant.id})}">
+                    <div class="modal-header bg-danger text-white rounded-top-4">
+                      <h5 class="modal-title fw-semibold">Eliminar producto</h5>
+                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                      <p class="mb-0">
+                        ¿Seguro que deseas eliminar el producto
+                        <span class="fw-bold" th:text="${variant.product.name}"></span>?
+                      </p>
+                    </div>
+
+                    <div class="modal-footer d-flex justify-content-end gap-2">
+                      <button type="submit" class="btn btn-danger fw-semibold px-4">Eliminar</button>
+                      <button type="button" class="btn btn-light fw-semibold px-4" data-bs-dismiss="modal">Cancelar</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </th:block>
+    </tbody>
+  </table>
+</div>

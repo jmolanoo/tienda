@@ -1,0 +1,147 @@
+<div class="container my-4" th:fragment="product_panel (product, user)">
+  <div class="bg-secondary rounded-5 p-4">
+    <div class="row">
+      <div class="col-lg-9 text-center">
+        <div class="bg-white rounded-5 p-4 h-100 d-flex align-items-center justify-content-center">
+          <img
+          th:src="${product.image}"
+          alt="Producto"
+          class="img-fluid rounded-5"
+          style="max-height: 500px; object-fit: contain;"
+        >
+        </div>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="bg-white rounded-5 p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <h2 class="fw-bold mb-3 text-dark" th:text="${product.name}">Nombre del producto</h2>
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="badge rounded-pill bg-primary" th:text="${product.category.name}">Categoria</span>
+              <small class="text-muted">
+                Und. Restantes:
+                <span id="stockDisplay" th:text="${product.productVariants[0].stock}"></span>
+              </small>
+            </div>
+
+            <h6 class="fw-bold text-dark">Tamaños:</h6>
+            <div class="my-3 d-flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="btn btn-light px-3 py-2 rounded-pill variant-btn"
+                th:each="variant, iter : ${product.productVariants}"
+                th:text="${variant.size}"
+                th:attr="data-price=${variant.price},
+                         data-offer-price=${variant.offerPrice},
+                         data-stock=${variant.stock},
+                         data-variant-id=${variant.id}">
+              </button>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column gap-3">
+            <div id="priceContainer">
+              <h4 class="mb-4 text-dark" th:if="${product.productVariants[0].offerPrice != null}">
+                <span class="fw-bold fs-5" th:text="'$' + ${product.productVariants[0].offerPrice}"></span>
+                <span class="text-muted text-decoration-line-through ms-2" th:text="'$' + ${product.productVariants[0].price}"></span>
+              </h4>
+              <h4 class="mb-4 text-dark" th:if="${product.productVariants[0].offerPrice == null}">
+                <span class="fw-bold fs-5" th:text="'$' + ${product.productVariants[0].price}"></span>
+              </h4>
+            </div>
+
+            <div class="input-group mb-3 w-75 mx-auto">
+              <button class="btn btn-outline-secondary" type="button" id="btnMinus">-</button>
+              <input type="text" class="form-control text-center" id="quantityInput" name="quantity" value="1" readonly>
+              <button class="btn btn-outline-secondary" type="button" id="btnPlus">+</button>
+            </div>
+
+            <form th:action="@{/TiendaLaDona/producto/{id}/agregar-carrito(id=${product.id})}" method="post">
+              <input type="hidden" name="variantId" id="variantIdInput" th:value="${product.productVariants[0].id}">
+              <input type="hidden" name="userId" th:value="${user != null ? user.id : null}">
+              <input type="hidden" name="quantity" id="hiddenQuantity" value="1">
+
+              <button
+                th:if="${user == null}"
+                type="button"
+                class="btn btn-primary rounded-4 py-2 w-100"
+                data-bs-toggle="modal"
+                data-bs-target="#loginModal">
+                Añadir al carrito
+              </button>
+
+              <button
+                th:if="${user != null}"
+                type="submit"
+                class="btn btn-primary rounded-4 py-2 w-100">
+                Añadir al carrito
+              </button>
+            </form>
+
+            <form th:action="@{/TiendaLaDona/producto/{id}/comprar-ahora(id=${product.id})}" method="post">
+              <input type="hidden" name="variantId" id="variantIdInput" th:value="${product.productVariants[0].id}">
+              <input type="hidden" name="userId" th:value="${user != null ? user.id : null}">
+              <input type="hidden" name="quantity" id="hiddenQuantity" value="1">
+
+              <button
+                th:if="${user == null}"
+                type="button"
+                class="btn btn-primary rounded-4 py-2 w-100"
+                data-bs-toggle="modal"
+                data-bs-target="#loginModal">
+                Comprar ahora
+              </button>
+
+              <button
+                th:if="${user != null}"
+                type="submit"
+                class="btn btn-primary rounded-4 py-2 w-100">
+                Comprar ahora
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4">
+          <div class="modal-header bg-primary text-white rounded-top-4">
+            <h5 class="modal-title" id="loginModalLabel">Inicia sesión</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body text-center">
+            <p>Debes iniciar sesión para agregar productos al carrito o realizar compras.</p>
+            <a th:href="@{/TienddaLaDona/autenticacion/iniciar-sesion}" class="btn btn-primary rounded-4 px-4">Ir a iniciar sesión</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="addedModal" tabindex="-1" aria-labelledby="addedModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4">
+          <div class="modal-header bg-primary text-white rounded-top-4">
+            <h5 class="modal-title" id="addedModalLabel">Producto agregado</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body text-center">
+            <i class="bi bi-check-circle-fill text-success fs-1 mb-3"></i>
+            <p th:text="'El producto ' + ${addedProductName} + ' se añadió correctamente al carrito.'">
+              El producto se añadió correctamente al carrito.
+            </p>
+            <div class="mt-3 d-flex justify-content-center gap-3">
+              <a th:href="@{/TiendaLaDona/carrito/productos}" class="btn btn-primary rounded-4 px-4">Ver carrito</a>
+              <button type="button" class="btn btn-light rounded-4 px-4" data-bs-dismiss="modal">
+                Seguir comprando
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

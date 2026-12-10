@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro</title>
+  <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/custom.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+</head>
+<body>
+    <div th:replace="~{components/auth/navbar :: navbar}"></div>
+
+    <div class="mt-5 d-flex align-items-center justify-content-center">
+        <div class="bg-secondary rounded-4 p-4 shadow" style="width: 450px;">
+            <h2 class="text-center fw-bold mb-4">¡Crea tu cuenta!</h2>
+
+            <form th:action="@{/TiendaLaDona/autenticacion/registrarse}" method="post">
+    <div class="mb-3">
+        <label for="name" class="form-label fw-bold">Nombre completo</label>
+        <input type="text" class="form-control rounded-4" id="name" name="name" placeholder="Ingresa tu nombre completo" required>
+    </div>
+    <div class="mb-3">
+        <label for="email" class="form-label fw-bold">Correo electrónico</label>
+        <input type="email" class="form-control rounded-4" id="email" name="email" placeholder="Ingresa tu correo electrónico" required>
+    </div>
+    <div class="mb-3">
+        <label for="password" class="form-label fw-bold">Contraseña</label>
+        <input type="password" class="form-control rounded-4" id="password" name="password" placeholder="Crea una contraseña" required>
+    </div>
+    <div class="mb-3">
+        <label for="confirmPassword" class="form-label fw-bold">Confirmar contraseña</label>
+        <input type="password" class="form-control rounded-4" id="confirmPassword" name="confirmPassword" placeholder="Confirma tu contraseña" required>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger rounded-4" role="alert">
+        <span th:text="${errorMessage}"></span>
+    </div>
+    <button type="submit" class="btn btn-primary w-100 rounded-4">Registrarme</button>
+</form>
+
+<p class="text-center mt-3 mb-0">
+        ¿Ya tienes cuenta?
+        <a th:href="@{/TiendaLaDona/autenticacion/iniciar-sesion}" class="fw-bold text-decoration-none" style="color: var(--bs-primary);">¡Inicia sesión!</a>
+    </p>
+
+        </div>
+    </div>
+
+    <div th:replace="~{components/common/loading-overlay :: loadingOverlay}"></div>
+    <script th:src="@{/js/globalLoading.js}"></script>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
