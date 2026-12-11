@@ -14,7 +14,7 @@
 > **Plataforma e-commerce full-stack desarrollada desde cero para cliente real**, con catálogo por categorías, selector dinámico de variantes, carrito persistente, flujo de recuperación de cuenta mediante código OTP por correo SMTP y panel administrativo integral.
 
 <p align="center">
-  <img src="./docs/assets/showcase-cover.jpg" alt="Vista conceptual del catálogo, carrito y panel admin de Tienda La Doña" width="92%">
+  <img src="./docs/assets/showcase-cover.svg" alt="Arquitectura visual de catálogo, OTP SMTP y panel administrativo de Tienda La Doña" width="92%">
 </p>
 
 ---
