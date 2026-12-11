@@ -1,54 +1,124 @@
-# Tienda La Doña — Plataforma E-commerce y Panel Administrativo
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/banner-light.svg">
+  <img src="./docs/assets/banner-dark.svg" alt="Tienda La Doña — E-Commerce & Admin Platform" width="100%">
+</picture>
 
-Aplicación web full stack monolítica desarrollada en Java 21 y Spring Boot 3.5 para gestionar una tienda virtual con catálogo por categorías, variantes de producto, carrito de compras, pedidos y panel de administración.
+<p align="left">
+  <img src="https://img.shields.io/badge/Java-21-1E3A8A?style=flat-square" alt="Java 21"/>
+  <img src="https://img.shields.io/badge/Spring_Boot-3.5.6-0F766E?style=flat-square" alt="Spring Boot 3.5.6"/>
+  <img src="https://img.shields.io/badge/Database-MySQL_8-0EA5E9?style=flat-square" alt="MySQL 8"/>
+  <img src="https://img.shields.io/badge/Auth-Spring_Security_%2B_OTP_SMTP-0F172A?style=flat-square" alt="Spring Security + OTP"/>
+</p>
+
+> **Plataforma e-commerce full-stack desarrollada desde cero para cliente real**, con catálogo por categorías, selector dinámico de variantes, carrito persistente, flujo de recuperación de cuenta mediante código OTP por correo SMTP y panel administrativo integral.
+
+<p align="center">
+  <img src="./docs/assets/showcase-cover.jpg" alt="Vista conceptual del catálogo, carrito y panel admin de Tienda La Doña" width="92%">
+</p>
 
 ---
 
-## Problema que resuelve
+## Alcance Funcional y Métricas Verificadas
 
-Permite a un negocio publicar su catálogo de productos con múltiples variantes, recibir pedidos de clientes registrados mediante carrito de compras y administrar inventario, categorías, órdenes y usuarios desde un panel centralizado sin depender de plataformas de terceros.
+- **Autoría:** Desarrollo independiente **100% individual desde cero** para cliente real.
+- **Superficie de aplicación:** `3` controladores (`StoreController`, `AuthController`, `AdminController`), `5` servicios de dominio (`CartService`, `ProductService`, `UserService`, `LayoutService`, `DataInitializer`), `8` entidades JPA y `8` repositorios Spring Data JPA.
+- **Tienda pública:** página inicial con carrusel y categorías, buscador con filtros (`search`), detalle de producto con variantes dinámicas (`ProductVariant`) y carrito persistente por usuario.
+- **Seguridad y recuperación OTP:** registro, inicio de sesión protegido con Spring Security y flujo multi-paso de restablecimiento de contraseña vía código temporal enviado por correo (`forgot-password` → `verify-code` → `reset-password` con `Spring Mail`).
+- **Panel administrativo:** CRUD de productos y variantes, control de inventario, gestión de órdenes (`orders`, `order-details`) y administración de usuarios (`users`).
 
-## Funcionalidades principales
+---
 
-- **Catálogo y tienda pública:** página de inicio con carrusel y categorías, búsqueda con filtros (`search`), vista de detalle de producto con selector dinámico de variantes y carrito de compras.
-- **Autenticación y recuperación de cuenta:** registro de usuarios, inicio de sesión con Spring Security y flujo de recuperación de contraseña con verificación de código enviado por correo (`forgot-password`, `verify-code`, `reset-password`).
-- **Panel administrativo:**
-  - Gestión de inventario y creación/edición de productos con variantes.
-  - Seguimiento y detalle de pedidos (`orders`, `order-details`).
-  - Administración de usuarios (`users`).
+## Arquitectura del Sistema
 
-## Stack tecnológico
+```mermaid
+flowchart LR
+  Browser["Navegador Web (Thymeleaf + Bootstrap 5)"] --> Sec["Spring Security (SecurityConfig)"]
+  Sec --> StoreCtrl["StoreController"]
+  Sec --> AuthCtrl["AuthController"]
+  Sec --> AdminCtrl["AdminController"]
+  StoreCtrl --> Svc["Servicios (Cart, Product, Layout)"]
+  AuthCtrl --> UserSvc["UserService + Spring Mail (SMTP)"]
+  AdminCtrl --> Svc
+  Svc --> JPA["Repositorios Spring Data JPA (8)"]
+  UserSvc --> JPA
+  JPA --> DB[("MySQL 8 (8 Entidades)")]
+```
 
-- **Lenguaje:** Java 21
-- **Backend:** Spring Boot 3.5.6, Spring Web, Spring Security, Spring Data JPA (Hibernate), Spring Validation, Spring Mail (SMTP), Apache Commons Text, Lombok
-- **Vistas / Frontend:** Thymeleaf, Bootstrap 5, CSS personalizado, JavaScript
-- **Base de datos:** MySQL
-- **Construcción:** Maven (`mvnw` / `pom.xml`)
+### Flujo de Recuperación de Cuenta con Código OTP (SMTP)
 
-## Estructura del proyecto
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as Usuario
+  participant AC as AuthController
+  participant US as UserService
+  participant Mail as Spring Mail (SMTP)
+  participant DB as MySQL
+
+  U->>AC: POST /forgot-password (email)
+  AC->>US: Genera código OTP temporal
+  US->>DB: Persiste código y expiración en User
+  US->>Mail: Envía correo con código de verificación
+  Mail-->>U: Entrega código OTP
+  U->>AC: POST /verify-code (email + código)
+  AC->>US: Valida código y vigencia
+  U->>AC: POST /reset-password (nueva contraseña)
+  AC->>US: Cifra contraseña (BCrypt) y actualiza en DB
+```
+
+### Modelo de Datos Principal
+
+```mermaid
+erDiagram
+  CATEGORY ||--o{ PRODUCT : agrupa
+  PRODUCT ||--o{ PRODUCT_VARIANT : define
+  USER ||--o| CART : posee
+  CART ||--o{ CART_ITEM : contiene
+  PRODUCT_VARIANT ||--o{ CART_ITEM : referencia
+  USER ||--o{ ORDER : realiza
+  ORDER ||--o{ ORDER_DETAIL : detalla
+  PRODUCT_VARIANT ||--o{ ORDER_DETAIL : factura
+```
+
+---
+
+## Decisiones de Ingeniería y Trade-offs
+
+| Decisión Técnica | Alternativa Descartada | Justificación | Trade-off Asumido |
+| :--- | :--- | :--- | :--- |
+| **Spring Boot + Thymeleaf SSR + Bootstrap 5** | SPA React separada con doble despliegue | Menor costo operativo para el cliente real, sesión server-side unificada con Spring Security y entrega rápida en una sola pieza desplegable | Menor interactividad SPA; migración futura a API REST requeriría desacoplar vistas |
+| **Entidad separada `ProductVariant`** | Atributos planos en `Product` | Permite manejar múltiples presentaciones/precios/stock por producto sin duplicar fichas base en catálogo ni en `OrderDetail` | Mayor número de joins en consultas de carrito y órdenes |
+| **Credenciales por variables de entorno** | Valores fijos en `application.properties` | Evita exposición de secretos de MySQL y SMTP en el repositorio público | Requiere definir `DB_*` y `MAIL_*` antes del arranque en producción |
+
+---
+
+## Estructura del Código
 
 ```text
 src/main/
 ├── java/com/tiendaladona/tienda/
-│   ├── config/        # Configuración de Spring Security
+│   ├── config/        # SecurityConfig
 │   ├── controllers/   # StoreController, AuthController, AdminController
-│   ├── models/        # Product, ProductVariant, Category, Cart, CartItem, Order, OrderDetail, User
-│   ├── repositories/  # Repositorios Spring Data JPA
+│   ├── models/        # User, Category, Product, ProductVariant, Cart, CartItem, Order, OrderDetail
+│   ├── repositories/  # 8 interfaces Spring Data JPA
 │   └── services/      # CartService, ProductService, UserService, LayoutService, DataInitializer
 └── resources/
     ├── templates/     # Vistas Thymeleaf (store, auth, admin, components, modals)
-    ├── static/        # Bootstrap, CSS, scripts JS e imágenes
+    ├── static/        # Bootstrap 5, CSS, JS e imágenes
     └── application.properties
 ```
 
-## Instalación y ejecución local
+---
+
+## Quickstart Local
 
 1. **Requisitos previos:** Java 21+, MySQL 8+ y Maven (o el wrapper `./mvnw`).
-2. **Base de datos:** crear la base de datos en MySQL:
+2. **Crear base de datos:**
    ```sql
    CREATE DATABASE tienda CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
-3. **Variables de entorno:** `src/main/resources/application.properties` lee las credenciales desde variables de entorno (con valores por defecto locales para DB):
+3. **Configurar variables de entorno:**
    ```bash
    export DB_URL="jdbc:mysql://localhost:3306/tienda"
    export DB_USERNAME="root"
@@ -56,22 +126,16 @@ src/main/
    export MAIL_USERNAME="tu_correo@gmail.com"
    export MAIL_PASSWORD="tu_app_password"
    ```
-4. **Ejecutar la aplicación:**
+4. **Ejecutar:**
    ```bash
    ./mvnw spring-boot:run
    ```
-   Luego abre `http://localhost:8080` en el navegador.
+   Disponible en `http://localhost:8080`.
 
-## Contribución individual
+---
 
-Proyecto independiente desarrollado **100% de forma individual desde cero** para un cliente real, cubriendo análisis funcional, modelado de base de datos, backend en Spring Boot, seguridad, envíos de correo y frontend en Thymeleaf/Bootstrap.
+## Limitaciones Conocidas y Roadmap
 
-## Capturas / Demo
-
-*(Pendiente agregar capturas de ejecución en vivo del catálogo, carrito y panel de administración.)*
-
-## Limitaciones y mejoras futuras
-
-- Añadir suite de pruebas automatizadas para servicios de carrito, pedidos y autenticación.
-- Incorporar pasarela de pagos en línea y almacenamiento externo para imágenes de productos.
-- Cambiar `spring.jpa.hibernate.ddl-auto` de `create-drop` a migraciones controladas (Flyway/Liquibase) para entornos productivos.
+- Incorporar suite de pruebas unitarias y de integración (`JUnit 5` + `MockMvc`) sobre `CartService`, órdenes y flujo OTP.
+- Migrar `spring.jpa.hibernate.ddl-auto` de `create-drop` a migraciones versionadas con Flyway/Liquibase para despliegues continuos.
+- Añadir almacenamiento de imágenes en objeto (S3/Cloudinary) y pasarela de pagos en línea.
